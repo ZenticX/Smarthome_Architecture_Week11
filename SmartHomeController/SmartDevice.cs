@@ -55,5 +55,12 @@ namespace SmartHomeController
         {
             Console.WriteLine($"Device ID: {DeviceID}, Name: {DeviceName}, Status: {(Status ? "ON" : "OFF")}");
         }
+
+
+        public virtual string ToCSV()
+        {
+            return $"{DeviceID},{DeviceName},{Status}";
+        }
+
     }
 }

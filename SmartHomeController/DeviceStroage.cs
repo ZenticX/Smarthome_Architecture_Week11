@@ -19,7 +19,7 @@ namespace SmartHomeController
         // constructor
         public DeviceStorage(string csv_filepath)
         {
-            this.filePath = csv_filepath;
+            this.FilePath = csv_filepath;
         }
 
         // methods
@@ -32,7 +32,7 @@ namespace SmartHomeController
         public List<SmartDevice> Load()
         {
             List<SmartDevice> devices = new List<SmartDevice>();
-            string [] lines = File.ReadAllLines(filePath);
+            string [] lines = File.ReadAllLines(FilePath);
 
             foreach (string line in lines)
             {
