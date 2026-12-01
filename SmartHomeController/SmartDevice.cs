@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Net.Http.Headers;
 using System.Text;
 
 namespace SmartHomeController
@@ -15,7 +16,14 @@ namespace SmartHomeController
         public int DeviceID
         {
             get { return deviceID; }
-            set { deviceID = value; }
+            set
+            {
+                if (value < 0)
+                {
+                    throw new ArgumentException("Device ID cannot be less than 0");
+                }
+                DeviceID = value;
+            }
         }
 
         public string DeviceName
