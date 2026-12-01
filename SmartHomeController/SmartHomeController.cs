@@ -9,7 +9,18 @@ namespace SmartHomeController
         // which KIND of device is in the list: they are all SmartDevices.
         private List<SmartDevice> devices = new List<SmartDevice>();
 
+        private DeviceStorage storage = new DeviceStorage(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "devices.csv"));
+
+
+
         // Public properties
+
+        public DeviceStorage DeviceStorage
+        {
+            get { return storage; }
+            set { storage = value; }
+        }
+
         public int DeviceCount
         {
             get { return devices.Count; }
@@ -107,7 +118,7 @@ namespace SmartHomeController
             {
                 device.TurnOff();
             }
-        }       
+        }
 
         // GetStatus() is within all subclasses and in the superclass.
         // One call, a different result for each kind of device: polymorphism
@@ -177,13 +188,13 @@ namespace SmartHomeController
             }
             if (turnOn)
             {
-                devices[index-1].TurnOn();
-                Console.WriteLine($"Device {devices[index-1].DeviceName} turned ON.");
+                devices[index - 1].TurnOn();
+                Console.WriteLine($"Device {devices[index - 1].DeviceName} turned ON.");
             }
             else
             {
-                devices[index-1].TurnOff();
-                Console.WriteLine($"Device {devices[index-1].DeviceName} turned OFF.");
+                devices[index - 1].TurnOff();
+                Console.WriteLine($"Device {devices[index - 1].DeviceName} turned OFF.");
             }
         }
 
@@ -302,52 +313,74 @@ namespace SmartHomeController
                 Console.WriteLine($"There is no device with ID {id}.");
             }
         }
-
-
-
-        // Main controlling logic
-        static void Main(string[] args)
+        private void LoadDevices()
         {
-            try
+            Console.WriteLine($"Device file: {DeviceStorage.FilePath}");
+            if (storage.FileExists() == true)
             {
-                SmartHomeController controller = new SmartHomeController();
-                controller.AddStarterDevices();
-
-                bool running = true;
-                while (running)
+                List<SmartDevice> loadDevices = storage.Load();
+                foreach (SmartDevice device in loadDevices)
                 {
-                    controller.ShowMenu();
-                    int choice = controller.ReadChoice("Choose an option: ", 0, 7);
-
-                    switch (choice)
-                    {
-                        case 7:
-                            controller.RemoveOneDevice();
-                            break;
-                        case 6:
-                            controller.AddNewDevice();
-                            break;
-                        case 3:
-                            controller.SwitchDeviceStatus(false);
-                            break;
-                        case 2:
-                            controller.SwitchDeviceStatus(true);
-                            break;
-                        case 1:
-                            controller.ShowAllStatus();
-                            break;
-                        case 0:
-                            running = false;
-                            break;
-                    }
+                    AddDevice(device);
                 }
-                // User has selected 0 and code exists from the while loop
-                // Running has become equal to false which then stops the loop
-                Console.WriteLine("Goodbye!");           
+                Console.WriteLine($"Loaded {loadDevices.Count} devices from file.");
             }
-            catch (ArgumentException ex)
+            else
             {
-                Console.WriteLine("Rejected: " + ex.Message);
+                AddStarterDevices();
+                Console.WriteLine($"There was no file so i added these devices.");
+            }
+         
+
+
+            // Main controlling logic
+            static void Main(string[] args)
+            {
+                try
+                {
+                    SmartHomeController controller = new SmartHomeController();
+                    controller.LoadDevices();
+
+
+
+
+
+                    bool running = true;
+                    while (running)
+                    {
+                        controller.ShowMenu();
+                        int choice = controller.ReadChoice("Choose an option: ", 0, 7);
+
+                        switch (choice)
+                        {
+                            case 7:
+                                controller.RemoveOneDevice();
+                                break;
+                            case 6:
+                                controller.AddNewDevice();
+                                break;
+                            case 3:
+                                controller.SwitchDeviceStatus(false);
+                                break;
+                            case 2:
+                                controller.SwitchDeviceStatus(true);
+                                break;
+                            case 1:
+                                controller.ShowAllStatus();
+                                break;
+                            case 0:
+                                running = false;
+                                break;
+                        }
+                    }
+                    // User has selected 0 and code exists from the while loop
+                    // Running has become equal to false which then stops the loop
+                    Console.WriteLine("Goodbye!");
+                }
+                catch (ArgumentException ex)
+                {
+                    Console.WriteLine("Rejected: " + ex.Message);
+                }
             }
         }
     }
