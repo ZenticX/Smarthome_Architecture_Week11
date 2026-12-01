@@ -73,5 +73,11 @@ namespace SmartHomeController
             StopMusic();
         }
 
+        public override string ToCSV()
+        {
+            return $"Speaker, {base.ToCSV()},{Volume},{IsPlaying}";
+     
+        }
+
     }
 }
